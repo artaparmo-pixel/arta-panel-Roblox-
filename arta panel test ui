@@ -97,8 +97,7 @@ local function toast(text, opts)
     local sg = new("UIGradient", {
         Color = ColorSequence.new({
             ColorSequenceKeypoint.new(0, C.accent), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 244, 190)),
-            ColorSequenceKeypoint.new(1, C.accent),
-}),
+            ColorSequenceKeypoint.new(1, C.accent),}),
     }, st)
 
     local textX = 14
@@ -189,8 +188,7 @@ local barFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = 
 new("UIGradient", { Color = ColorSequence.new(C.accent, C.gold) }, barFill)
 local pct = new("TextLabel", {
     AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 26), Size = UDim2.new(0, 200, 0, 36),
-    BackgroundTranspar
-ency = 1, Text = "0%", Font = Enum.Font.Arcade, TextSize = 28, TextColor3 = C.cream, ZIndex = 103,
+    BackgroundTransparency = 1, Text = "0%", Font = Enum.Font.Arcade, TextSize = 28, TextColor3 = C.cream, ZIndex = 103,
 }, loadGui)
 local devLabel = new("TextLabel", {
     AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 64), Size = UDim2.new(0, 300, 0, 22),
@@ -283,8 +281,7 @@ local function selectTab(name)
         local on = (n == name)
         tabPages[n].Visible = on
         b.BackgroundColor3 = on and C.accent or C.header
-        b.TextColor3 = on a
-nd C.dark or C.cream
+        b.TextColor3 = on and C.dark or C.cream
     end
 end
 
@@ -479,8 +476,7 @@ local current = 0
 local playing = false
 local loadToken = 0
 
-local function setPlayIcon() playBtn.Text = playin
-g and "❚❚" or "▶" end
+local function setPlayIcon() playBtn.Text = playing and "❚❚" or "▶" end
 
 local function loadTrack(i)
     local n = #CONFIG.Tracks
