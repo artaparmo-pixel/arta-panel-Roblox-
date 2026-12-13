@@ -1,0 +1,546 @@
+--[[
+    Panel ARTA  (loading, panel, welcome toast, server info, music player)
+    آهنگ‌ها با Asset ID پخش میشن (نیازی به فایل mp3 نیست).
+]]
+
+---------------------------------------------------------------- CONFIG
+local CONFIG = {
+    DecalId = "94436187842563",
+
+    Folder = "ARTA",
+    FirstLoadTime = 20,
+    NextLoadTime = 10,
+    LoadDoneSound = "rbxasset://sounds/electronicpingshort.wav",
+
+    -- برای اضافه کردن آهنگ جدید یه خط بهش اضافه کن.
+    Tracks = {
+        { name = "Track 1", id = "74464434454195" },
+        { name = "Track 2", id = "85390427326662", pitch = 0.13, volume = 5 },
+        { name = "Track 3", id = "129098116998483", pitch = 1, volume = 2 },
+        { name = "Track 4", id = "84984611881765",  pitch = 1, volume = 2 },
+        { name = "Track 5", id = "133732492604303", pitch = 1, volume = 2 },
+        { name = "Track 6", id = "95131770144654",  pitch = 1, volume = 2 },
+        { name = "Track 7", id = "75739933814490",  pitch = 1, volume = 2 },
+    },
+}
+
+---------------------------------------------------------------- SERVICES
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local lp = Players.LocalPlayer
+
+---------------------------------------------------------------- COLORS
+local C = {
+    bg      = Color3.fromRGB(52, 34, 22),
+    bg2     = Color3.fromRGB(78, 52, 32),
+    header  = Color3.fromRGB(96, 62, 36),
+    accent  = Color3.fromRGB(214, 158, 72),
+    gold    = Color3.fromRGB(255, 215, 110),
+    cream   = Color3.fromRGB(246, 232, 206),
+    dark    = Color3.fromRGB(30, 19, 12),
+    red     = Color3.fromRGB(190, 55, 50),
+    green   = Color3.fromRGB(70, 160, 85),
+}
+
+---------------------------------------------------------------- HELPERS
+local function new(class, props, parent)
+    local o = Instance.new(class)
+    for k, v in pairs(props or {}) do o[k] = v end
+    if parent then o.Parent = parent end
+    return o
+end
+local function corner(o, r) return new("UICorner", { CornerRadius = UDim.new(r >= 1 and 1 or 0, r >= 1 and 0 or r) }, o) end
+local function tween(o, t, props, style, dir)
+    local tw = TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+    tw:Play()
+    return tw
+end
+
+local function guiParent()
+    local ok, h = pcall(function() return gethui and gethui() end)
+    if ok and h then return h end
+    local ok2, cg = pcall(function() return game:GetService("CoreGui") end)
+    if ok2 and cg then return cg end
+    return lp:WaitForChild("PlayerGui")
+end
+
+local root = new("ScreenGui", {
+    Name = "PanelARTA", ResetOnSpawn = false, IgnoreGuiInset = true,
+    DisplayOrder = 999999, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, guiParent())
+
+local isMobile = UIS.TouchEnabled and not UIS.KeyboardEnabled
+
+local function hasFS() return isfile and writefile and readfile and makefolder and isfolder end
+local function ensureFolder()
+    if hasFS() and not isfolder(CONFIG.Folder) then pcall(makefolder, CONFIG.Folder) end
+end
+
+---------------------------------------------------------------- TOAST
+local toastCount = 0
+local function toast(text, opts)
+    opts = opts or {}
+    toastCount += 1
+    local w = opts.width or (isMobile and 300 or 380)
+    local h = opts.avatar and 74 or 52
+    local f = new("Frame", {
+        Size = UDim2.new(0, w, 0, h), AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, 0, 0, -h - 20), BackgroundColor3 = C.bg, ZIndex = 50 + toastCount,
+        ClipsDescendants = true,
+    }, root)
+    corner(f, 0.2)
+    new("UIGradient", { Color = ColorSequence.new(C.bg2, C.bg), Rotation = 90 }, f)
+    local st = new("UIStroke", { Thickness = 2, Color = C.gold }, f)
+    local sg = new("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, C.accent), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 244, 190)),
+            ColorSequenceKeypoint.new(1, C.accent),
+}),
+    }, st)
+
+    local textX = 14
+    if opts.avatar then
+        local img = new("ImageLabel", {
+            Size = UDim2.new(0, 54, 0, 54), Position = UDim2.new(0, 10, 0.5, -27),
+            BackgroundColor3 = C.dark, Image = "", ZIndex = 52 + toastCount,
+        }, f)
+        corner(img, 1)
+        new("UIStroke", { Thickness = 2, Color = C.gold }, img)
+        task.spawn(function()
+            local ok, url = pcall(function()
+                return Players:GetUserThumbnailAsync(lp.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            end)
+            if ok and img.Parent then img.Image = url end
+        end)
+        textX = 74
+    end
+
+    new("TextLabel", {
+        BackgroundTransparency = 1, Position = UDim2.new(0, textX, 0, 0), Size = UDim2.new(1, -textX - 10, 1, 0),
+        Text = text, TextWrapped = true, TextColor3 = C.cream, Font = opts.font or Enum.Font.Arcade,
+        TextSize = opts.textSize or (isMobile and 15 or 18), TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 52 + toastCount,
+    }, f)
+
+    local shine = new("Frame", {
+        Size = UDim2.new(0, 40, 2, 0), Position = UDim2.new(0, -60, -0.5, 0), Rotation = 20,
+        BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.8, BorderSizePixel = 0,
+        ZIndex = 60 + toastCount,
+    }, f)
+
+    tween(f, 0.5, { Position = UDim2.new(0.5, 0, 0, 20) }, Enum.EasingStyle.Back)
+    task.spawn(function()
+        local t0 = os.clock()
+        while f.Parent and os.clock() - t0 < (opts.duration or 5) + 0.5 do
+            sg.Rotation = (sg.Rotation + 3) % 360
+            task.wait(0.03)
+        end
+    end)
+    task.spawn(function()
+        while f.Parent do
+            shine.Position = UDim2.new(0, -60, -0.5, 0)
+            local tw = tween(shine, 1.1, { Position = UDim2.new(1, 20, -0.5, 0) }, Enum.EasingStyle.Sine)
+            tw.Completed:Wait()
+            if not f.Parent then break end
+            task.wait(1.2)
+        end
+    end)
+    task.delay(opts.duration or 5, function()
+        tween(f, 0.5, { Position = UDim2.new(0.5, 0, 0, -h - 20) }, Enum.EasingStyle.Back, Enum.EasingDirection.In).Completed:Wait()
+        f:Destroy()
+    end)
+end
+
+---------------------------------------------------------------- 1) LOADING SCREEN
+ensureFolder()
+local flagPath = CONFIG.Folder .. "/first.flag"
+local isFirst = true
+if hasFS() and isfile(flagPath) then isFirst = false end
+local duration = isFirst and CONFIG.FirstLoadTime or CONFIG.NextLoadTime
+if hasFS() then pcall(writefile, flagPath, "1") end
+
+local function resolveImage(id)
+    local ok, res = pcall(function()
+        local o = game:GetObjects("rbxassetid://" .. id)[1]
+        if o and (o:IsA("Decal") or o:IsA("Texture")) then return o.Texture end
+        if o and o:IsA("ImageLabel") then return o.Image end
+    end)
+    if ok and res then return res end
+    return "rbxassetid://" .. id
+end
+
+local loadGui = new("CanvasGroup", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.new(0, 0, 0), ZIndex = 100, GroupTransparency = 1 }, root)
+new("ImageLabel", {
+    Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = resolveImage(CONFIG.DecalId),
+    ScaleType = Enum.ScaleType.Crop, ZIndex = 101,
+}, loadGui)
+new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, ZIndex = 102, BorderSizePixel = 0 }, loadGui)
+
+local barW = isMobile and 0.7 or 0.4
+local barBack = new("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(barW, 0, 0, 14),
+    BackgroundColor3 = C.dark, BorderSizePixel = 0, ZIndex = 103,
+}, loadGui)
+new("UIStroke", { Color = C.gold, Thickness = 2 }, barBack)
+local barFill = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.accent, BorderSizePixel = 0, ZIndex = 104 }, barBack)
+new("UIGradient", { Color = ColorSequence.new(C.accent, C.gold) }, barFill)
+local pct = new("TextLabel", {
+    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 26), Size = UDim2.new(0, 200, 0, 36),
+    BackgroundTranspar
+ency = 1, Text = "0%", Font = Enum.Font.Arcade, TextSize = 28, TextColor3 = C.cream, ZIndex = 103,
+}, loadGui)
+local devLabel = new("TextLabel", {
+    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 64), Size = UDim2.new(0, 300, 0, 22),
+    BackgroundTransparency = 1, Text = "Checking device...", Font = Enum.Font.Arcade, TextSize = 16,
+    TextColor3 = C.gold, ZIndex = 103,
+}, loadGui)
+
+tween(loadGui, 0.5, { GroupTransparency = 0 }).Completed:Wait()
+
+local t0 = os.clock()
+local detected = false
+while true do
+    local a = math.clamp((os.clock() - t0) / duration, 0, 1)
+    barFill.Size = UDim2.new(a, 0, 1, 0)
+    pct.Text = math.floor(a * 100) .. "%"
+    if not detected and a > 0.3 then
+        detected = true
+        devLabel.Text = isMobile and "Device: Mobile" or "Device: PC"
+    end
+    if a >= 1 then break end
+    RunService.Heartbeat:Wait()
+end
+pct.Text = "100%"
+
+local ding = new("Sound", { SoundId = CONFIG.LoadDoneSound, Volume = 1 }, SoundService)
+ding:Play()
+task.delay(3, function() ding:Destroy() end)
+task.wait(0.5)
+tween(loadGui, 0.9, { GroupTransparency = 1 }).Completed:Wait()
+loadGui:Destroy()
+
+---------------------------------------------------------------- 2) PANEL
+local pw, ph = isMobile and 340 or 500, isMobile and 340 or 410
+local playerH = isMobile and 88 or 102
+
+local function center(w, h) return UDim2.new(0.5, -w / 2, 0.5, -h / 2) end
+
+local panel = new("Frame", {
+    Size = UDim2.new(0, pw, 0, ph), Position = UDim2.new(0.5, -pw / 2, 1.2, 0),
+    BackgroundColor3 = C.bg, ClipsDescendants = true, ZIndex = 20,
+}, root)
+corner(panel, 0.06)
+new("UIGradient", { Color = ColorSequence.new(C.bg2, C.bg), Rotation = 90 }, panel)
+new("UIStroke", { Color = C.accent, Thickness = 2 }, panel)
+
+local header = new("Frame", { Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = C.header, BorderSizePixel = 0, ZIndex = 21 }, panel)
+new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(120, 78, 44), C.header), Rotation = 90 }, header)
+
+local dragHandle = new("Frame", { Size = UDim2.new(1, -84, 1, 0), BackgroundTransparency = 1, ZIndex = 22 }, header)
+new("TextLabel", {
+    BackgroundTransparency = 1, Size = UDim2.new(1, -10, 1, 0), Position = UDim2.new(0, 12, 0, 0),
+    Text = "🍵 Panel ARTA", TextXAlignment = Enum.TextXAlignment.Left,
+    Font = Enum.Font.Arcade, TextSize = isMobile and 14 or 17, TextColor3 = C.cream, ZIndex = 23,
+}, dragHandle)
+
+local function hdrBtn(txt, xOff, col)
+    local b = new("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, xOff, 0.5, 0), Size = UDim2.new(0, 28, 0, 28),
+        BackgroundColor3 = col, Text = txt, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold,
+        TextSize = 16, ZIndex = 23, AutoButtonColor = true,
+    }, header)
+    corner(b, 0.25)
+    return b
+end
+local closeBtn = hdrBtn("X", -8, C.red)
+local minBtn = hdrBtn("-", -42, C.accent)
+
+local content = new("Frame", {
+    Position = UDim2.new(0, 8, 0, 46), Size = UDim2.new(1, -16, 1, -(46 + playerH + 22)),
+    BackgroundColor3 = C.dark, BackgroundTransparency = 0.4, ZIndex = 21,
+}, panel)
+corner(content, 0.08)
+
+-- ===== Sidebar + divider + pages =====
+local sideW = isMobile and 108 or 140
+local side = new("Frame", { Size = UDim2.new(0, sideW, 1, -8), Position = UDim2.new(0, 4, 0, 4), BackgroundTransparency = 1, ZIndex = 22 }, content)
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, side)
+new("Frame", { Position = UDim2.new(0, sideW + 9, 0, 6), Size = UDim2.new(0, 2, 1, -12), BackgroundColor3 = C.accent, BorderSizePixel = 0, ZIndex = 22 }, content)
+
+local tabBtns, tabPages = {}, {}
+local function newPage()
+    return new("Frame", {
+        Position = UDim2.new(0, sideW + 18, 0, 4), Size = UDim2.new(1, -(sideW + 22), 1, -8),
+        BackgroundTransparency = 1, Visible = false, ZIndex = 22,
+    }, content)
+end
+
+local function selectTab(name)
+    for n, b in pairs(tabBtns) do
+        local on = (n == name)
+        tabPages[n].Visible = on
+        b.BackgroundColor3 = on and C.accent or C.header
+        b.TextColor3 = on a
+nd C.dark or C.cream
+    end
+end
+
+local function addTab(name, order)
+    local b = new("TextButton", {
+        Size = UDim2.new(1, 0, 0, 32), LayoutOrder = order, BackgroundColor3 = C.header, Text = name,
+        TextColor3 = C.cream, Font = Enum.Font.GothamBold, TextSize = isMobile and 12 or 14, ZIndex = 23,
+        AutoButtonColor = false,
+    }, side)
+    corner(b, 0.25)
+    new("UIStroke", { Color = C.accent, Thickness = 1, Transparency = 0.4 }, b)
+    tabBtns[name] = b
+    tabPages[name] = newPage()
+    b.Activated:Connect(function() selectTab(name) end)
+    return tabPages[name]
+end
+
+-- Server
+local serverPage = addTab("Server", 1)
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, serverPage)
+local function infoRow(title, order)
+    local r = new("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = C.bg, BackgroundTransparency = 0.2, LayoutOrder = order, ZIndex = 23 }, serverPage)
+    corner(r, 0.25)
+    new("TextLabel", {
+        BackgroundTransparency = 1, Position = UDim2.new(0, 10, 0, 0), Size = UDim2.new(0, 70, 1, 0),
+        Text = title .. " :", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 12 or 14, TextColor3 = C.gold, ZIndex = 24,
+    }, r)
+    return new("TextLabel", {
+        BackgroundTransparency = 1, Position = UDim2.new(0, 80, 0, 0), Size = UDim2.new(1, -86, 1, 0),
+        Text = "...", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 12 or 14, TextColor3 = C.cream, ZIndex = 24,
+    }, r)
+end
+local fpsVal = infoRow("FPS", 1)
+local pingVal = infoRow("Ping", 2)
+local playersVal = infoRow("Players", 3)
+
+task.spawn(function()
+    local Stats = game:GetService("Stats")
+    local frames, acc = 0, 0
+    local conn = RunService.RenderStepped:Connect(function(dt) frames += 1 acc += dt end)
+    local lastPing = 0
+    while panel.Parent do
+        task.wait(0.5)
+        if acc > 0 then fpsVal.Text = tostring(math.floor(frames / acc + 0.5)) end
+        frames, acc = 0, 0
+        local ok, ping = pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
+        if ok and ping then lastPing = ping end
+        pingVal.Text = math.floor(lastPing + 0.5) .. " ms"
+        playersVal.Text = #Players:GetPlayers() .. " / " .. Players.MaxPlayers
+    end
+    conn:Disconnect()
+end)
+
+selectTab("Server")
+
+-- player
+local player = new("Frame", {
+    AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -16, 0, playerH),
+    BackgroundColor3 = C.dark, BackgroundTransparency = 0.15, ZIndex = 21,
+}, panel)
+corner(player, 0.18)
+new("UIStroke", { Color = C.accent, Thickness = 1.5, Transparency = 0.3 }, player)
+
+local boxSize = playerH - 8
+local discSize = boxSize - 28
+local box = new("Frame", {
+    AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.new(0, boxSize, 0, boxSize),
+    BackgroundTransparency = 1, ZIndex = 22,
+}, player)
+
+local bars = {}
+local BAR_N = 24
+for i = 1, BAR_N do
+    local holder = new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Rotation = (i - 1) * (360 / BAR_N), ZIndex = 22 }, box)
+    local bar = new("Frame", {
+        AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, boxSize / 2 - discSize / 2 - 2),
+        Size = UDim2.new(0, 3, 0, 2), BackgroundColor3 = C.gold, BorderSizePixel = 0, ZIndex = 23,
+    }, holder)
+    corner(bar, 0.5)
+    bars[i] = bar
+end
+
+local disc = new("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, discSize, 0, discSize),
+    BackgroundColor3 = Color3.fromRGB(20, 14, 10), ZIndex = 24,
+}, box)
+corner(disc, 1)
+new("UIStroke", { Color = C.gold, Thickness = 2 }, disc)
+for _, s in ipairs({ 0.82, 0.66 }) do
+    local ring = new("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(s, 0, s, 0),
+        BackgroundTransparency = 1, ZIndex = 25,
+    }, disc)
+    corner(ring, 1)
+    new("UIStroke", { Color = C.bg2, Thickness = 1 }, ring)
+end
+local label = new("TextLabel", {
+    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0.45, 0, 0.45, 0),
+    BackgroundColor3 = C.accent, Text = "♪", TextColor3 = C.dark, Font = Enum.Font.GothamBold, TextScaled = true, ZIndex = 26,
+}, disc)
+corner(label, 1)
+
+local rightX = boxSize + 22
+local trackLabel = new("TextLabel", {
+    Position = UDim2.new(0, rightX, 0, 8), Size = UDim2.new(1, -rightX - 8, 0, 20), BackgroundTransparency = 1,
+    Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+    Font = Enum.Font.Arcade, TextSize = isMobile and 12 or 14, TextColor3 = C.cream, ZIndex = 22,
+}, player)
+
+local function circBtn(txt, idx)
+    local sz = isMobile and 34 or 40
+    local b = new("TextButton", {
+        Position = UDim2.new(0, rightX + (idx - 1) * (sz + 10), 0.5, 4), Size = UDim2.new(0, sz, 0, sz),
+        BackgroundColor3 = C.accent, Text = txt, TextColor3 = C.dark, Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 13 or 15, ZIndex = 23, AutoButtonColor = true,
+    }, player)
+    corner(b, 1)
+    new("UIStroke", { Color = C.gold, Thickness = 1.5 }, b)
+    return b
+end
+local prevBtn = circBtn("◀◀", 1)
+local playBtn = circBtn("❚❚", 2)
+local nextBtn = circBtn("▶▶", 3)
+
+tween(panel, 0.9, { Position = center(pw, ph) }, Enum.EasingStyle.Quint)
+
+---------------------------------------------------------------- DRAG / CLOSE / MINIMIZE
+local function makeDraggable(handle, target, onClick)
+    local dragging, moved, startIn, startPos = false, false, nil, nil
+    handle.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging, moved = true, false
+            startIn, startPos = i.Position, target.Position
+            i.Changed:Connect(function()
+                if i.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                    if not moved and onClick then onClick() end
+                end
+            end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local d = i.Position - startIn
+            if d.Magnitude > 6 then moved = true end
+            if moved then
+                target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+            end
+        end
+    end)
+end
+makeDraggable(dragHandle, panel)
+
+local bubble = new("TextButton", {
+    AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(0, 50, 0, 50),
+    BackgroundColor3 = C.accent, Text = "A", TextColor3 = C.dark, Font = Enum.Font.Arcade, TextSize = 26,
+    AutoButtonColor = false, Visible = false, ZIndex = 40,
+}, root)
+corner(bubble, 1)
+new("UIStroke", { Color = C.gold, Thickness = 2 }, bubble)
+
+local minimized = false
+local function setMinimized(state)
+    minimized = state
+    if state then
+        tween(panel, 0.3, { Size = UDim2.new(0, pw, 0, 38) })
+        content.Visible = false; player.Visible = false
+    else
+        content.Visible = true; player.Visible = true
+        tween(panel, 0.3, { Size = UDim2.new(0, pw, 0, ph) })
+    end
+end
+minBtn.Activated:Connect(function() setMinimized(not minimized) end)
+
+closeBtn.Activated:Connect(function()
+    panel.Visible = false
+    bubble.Visible = true
+end)
+makeDraggable(bubble, bubble, function()
+    bubble.Visible = false
+    panel.Visible = true
+end)
+
+---------------------------------------------------------------- WELCOME TOAST
+toast("Welcome to Panel ARTA", { avatar = true, duration = 5, width = isMobile and 320 or 420 })
+
+---------------------------------------------------------------- MUSIC
+local sound = new("Sound", { Volume = 1, Looped = false }, SoundService)
+local current = 0
+local playing = false
+local loadToken = 0
+
+local function setPlayIcon() playBtn.Text = playin
+g and "❚❚" or "▶" end
+
+local function loadTrack(i)
+    local n = #CONFIG.Tracks
+    current = ((i - 1) % n) + 1
+    local tr = CONFIG.Tracks[current]
+    loadToken += 1
+    local my = loadToken
+
+    trackLabel.Text = tr.name
+    sound:Stop()
+    sound.SoundId = "rbxassetid://" .. tostring(tr.id)
+    sound.PlaybackSpeed = tr.pitch or 1
+    sound.Volume = tr.volume or 1
+    sound.TimePosition = 0
+    sound:Play()
+    playing = true; setPlayIcon()
+
+    -- اگه آهنگ لود نشد (مثلاً Asset خصوصیه) پیام بده
+    task.spawn(function()
+        local t = 0
+        while not sound.IsLoaded and t < 8 and my == loadToken do
+            task.wait(0.2)
+            t += 0.2
+        end
+        if my == loadToken and not sound.IsLoaded then
+            trackLabel.Text = tr.name .. " (load failed)"
+            playing = false; setPlayIcon()
+        end
+    end)
+end
+
+sound.Ended:Connect(function() loadTrack(current + 1) end)
+
+playBtn.Activated:Connect(function()
+    if sound.SoundId == "" then loadTrack(1) return end
+    if playing then sound:Pause() playing = false else sound:Resume() playing = true end
+    setPlayIcon()
+end)
+nextBtn.Activated:Connect(function() loadTrack(current + 1) end)
+prevBtn.Activated:Connect(function() loadTrack(current - 1) end)
+
+task.delay(0.6, function() loadTrack(1) end)
+
+-- visualizer + چرخش دیسک
+local smooth = table.create(BAR_N, 2)
+local vizConn
+vizConn = RunService.RenderStepped:Connect(function(dt)
+    if not panel.Parent then
+        vizConn:Disconnect()
+        sound:Destroy()
+        return
+    end
+    local loud = playing and math.clamp(sound.PlaybackLoudness / 450, 0, 1) or 0
+    local t = os.clock()
+    local maxH = math.max(4, (boxSize - discSize) / 2 - 4)
+    for i, bar in ipairs(bars) do
+        local wobble = 0.55 + 0.45 * math.abs(math.sin(t * 6 + i * 0.9))
+        local target = 2 + loud * wobble * maxH
+        smooth[i] = smooth[i] + (target - smooth[i]) * math.clamp(dt * 14, 0, 1)
+        bar.Size = UDim2.new(0, 3, 0, smooth[i])
+    end
+    if playing then disc.Rotation = (disc.Rotation + dt * 60) % 360 end
+end)
