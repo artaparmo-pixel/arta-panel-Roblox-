@@ -1,6 +1,5 @@
 --[[
-    Panel ARTA + Auto Script Loader
-    اسکریپت‌ها مستقیماً از گیت‌هاب artaparmo-pixel لود می‌شن.
+    Panel ARTA (Custom Scripts)
 ]]
 
 ---------------------------------------------------------------- CONFIG
@@ -11,10 +10,6 @@ local CONFIG = {
     NextLoadTime = 10,
     LoadDoneSound = "rbxasset://sounds/electronicpingshort.wav",
 
-    GitHubUser = "artaparmo-pixel",
-    GitHubRepo = "arta-panel-Roblox-",
-    GitHubBranch = "main",
-
     Tracks = {
         { name = "Track 1", id = "74464434454195",  pitch = 1,    volume = 1 },
         { name = "Track 2", id = "85390427326662",  pitch = 0.13, volume = 5 },
@@ -24,6 +19,37 @@ local CONFIG = {
         { name = "Track 6", id = "95131770144654",  pitch = 1,    volume = 2 },
         { name = "Track 7", id = "75739933814490",  pitch = 1,    volume = 2 },
     },
+
+    -- لیست اسکریپت‌های سفارشی تو
+    Scripts = {
+        { Name = "Infinite Yield", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Infinite%20Yield" },
+        { Name = "Owl Hub", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Owl%20Hub" },
+        { Name = "Hack Admin", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Hack%20Admin" },
+        { Name = "F3X Backdoor", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/F3X%20Backdoor" },
+        { Name = "GtaV Admin (PC)", Url = "https://vt-now.github.io/VIOLENT/vt.lua" },
+        { Name = "SskidF3X", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/SskidF3X" },
+        { Name = "Cooking (F3X)", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Cooking%20(F3X)" },
+        { Name = "Hack Sound", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Hack%20Sound" },
+        { Name = "Bang", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Bang" },
+        { Name = "Fling All", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Fling%20All" },
+        { Name = "Wall Hop", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Wall%20Hop" },
+        { Name = "Reanime", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Reanime" },
+        { Name = "Sword Kill All", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Sword%20Kill%20All" },
+        { Name = "Super Ring", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Super%20Ring" },
+        { Name = "Product Faker", Url = "https://pastefy.app/yVlxzwk8/raw" },
+        { Name = "Lalol Hub", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Lalol%20Hub" },
+        { Name = "Sskid Backdoor", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Sskid%20Backdoor" },
+        { Name = "Vuln Scan", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Vuln%20Scan" },
+        { Name = "Epic Backdoor", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Epic%20Backdoor" },
+        { Name = "Pipazz Backdoor", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Pipazz%20Backdoor" },
+        { Name = "99 Night", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/99%20Night" },
+        { Name = "Brookhaven", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Brookhaven" },
+        { Name = "UBG (VPN)", Url = "https://eltonshub-loader.netlify.app/UBG1.lua" },
+        { Name = "SCP 096", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/SCP%20096" },
+        { Name = "Aimbot", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Aimbot" },
+        { Name = "MoonSec Dumper", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/MoonSec%20Dumper" },
+        { Name = "Copy Game", Url = "https://raw.githubusercontent.com/artaparmo-pixel/arta-panel-Roblox-/refs/heads/main/Copy%20Game" },
+    },
 }
 
 ---------------------------------------------------------------- SERVICES
@@ -32,7 +58,7 @@ local TweenService = game:GetService("TweenService")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
-local HttpService = game:GetService("HttpService")
+local Stats = game:GetService("Stats")
 local lp = Players.LocalPlayer or Players.PlayerAdded:Wait()
 
 ---------------------------------------------------------------- COLORS
@@ -129,13 +155,20 @@ local function ensureFolder()
     end
 end
 
+local connections = {}
+local function trackConn(c)
+    table.insert(connections, c)
+    return c
+end
+
+local isDestroyed = false
+
 ---------------------------------------------------------------- TOAST
 local toastCount = 0
 local function toast(text, opts)
-    if not root or not root.Parent then return end
+    if isDestroyed or not root or not root.Parent then return end
     opts = opts or {}
     toastCount += 1
-    local idx = toastCount
     local w = opts.width or (isMobile and 300 or 380)
     local h = opts.avatar and 74 or 52
 
@@ -144,7 +177,7 @@ local function toast(text, opts)
         AnchorPoint = Vector2.new(0.5, 0),
         Position = UDim2.new(0.5, 0, 0, -h - 20),
         BackgroundColor3 = C.bg,
-        ZIndex = 50 + idx,
+        ZIndex = 50 + toastCount,
         ClipsDescendants = true,
     }, root)
     corner(f, 0.2)
@@ -166,7 +199,7 @@ local function toast(text, opts)
             Position = UDim2.new(0, 10, 0.5, -27),
             BackgroundColor3 = C.dark,
             Image = "",
-            ZIndex = 52 + idx,
+            ZIndex = 52 + toastCount,
         }, f)
         corner(img, 1)
         new("UIStroke", { Thickness = 2, Color = C.gold }, img)
@@ -179,7 +212,7 @@ local function toast(text, opts)
                     Enum.ThumbnailSize.Size100x100
                 )
             end)
-            if ok and url and img and img.Parent then
+            if ok and url and img and img.Parent and not isDestroyed then
                 img.Image = url
             end
         end)
@@ -196,13 +229,13 @@ local function toast(text, opts)
         Font = opts.font or Enum.Font.Arcade,
         TextSize = opts.textSize or (isMobile and 15 or 18),
         TextXAlignment = Enum.TextXAlignment.Left,
-        ZIndex = 52 + idx,
+        ZIndex = 52 + toastCount,
     }, f)
 
     tween(f, 0.5, { Position = UDim2.new(0.5, 0, 0, 20) }, Enum.EasingStyle.Back)
-    task.delay(opts.duration or 4, function()
+    task.delay(opts.duration or 5, function()
         if f and f.Parent then
-            local tw = tween(f, 0.4, { Position = UDim2.new(0.5, 0, 0, -h - 20) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+            local tw = tween(f, 0.5, { Position = UDim2.new(0.5, 0, 0, -h - 20) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
             tw.Completed:Wait()
             if f and f.Parent then
                 f:Destroy()
@@ -226,7 +259,7 @@ end
 local function resolveImage(id)
     local ok, res = pcall(function()
         if game.GetObjects then
-            local o = game:GetObjects("rbxassetid://" .. id)[1]
+            local o = game:GetObjects("rbxassetid://" .. tostring(id))[1]
             if o and (o:IsA("Decal") or o:IsA("Texture")) then return o.Texture end
             if o and o:IsA("ImageLabel") then return o.Image end
         end
@@ -234,7 +267,7 @@ local function resolveImage(id)
     if ok and res and res ~= "" then
         return res
     end
-    return "rbxassetid://" .. id
+    return "rbxassetid://" .. tostring(id)
 end
 
 local loadGui = new("CanvasGroup", {
@@ -303,12 +336,12 @@ local devLabel = new("TextLabel", {
     ZIndex = 103,
 }, loadGui)
 
-tween(loadGui, 0.4, { GroupTransparency = 0 }).Completed:Wait()
+tween(loadGui, 0.5, { GroupTransparency = 0 }).Completed:Wait()
 
 local t0 = os.clock()
 local detected = false
-while true do
-    local a = math.clamp((os.clock() - t0) / duration, 0, 1)
+while not isDestroyed do
+    local a = math.clamp((os.clock() - t0) / math.max(duration, 0.1), 0, 1)
     barFill.Size = UDim2.new(a, 0, 1, 0)
     pct.Text = math.floor(a * 100) .. "%"
     if not detected and a > 0.3 then
@@ -330,14 +363,18 @@ task.delay(3, function()
     end
 end)
 
-task.wait(0.4)
-tween(loadGui, 0.7, { GroupTransparency = 1 }).Completed:Wait()
+task.wait(0.5)
 if loadGui and loadGui.Parent then
-    loadGui:Destroy()
+    tween(loadGui, 0.9, { GroupTransparency = 1 }).Completed:Wait()
+    if loadGui and loadGui.Parent then
+        loadGui:Destroy()
+    end
 end
 
+if isDestroyed then return end
+
 ---------------------------------------------------------------- 2) PANEL
-local pw, ph = isMobile and 340 or 500, isMobile and 350 or 420
+local pw, ph = isMobile and 340 or 500, isMobile and 340 or 410
 local playerH = isMobile and 88 or 102
 
 local function center(w, h)
@@ -368,6 +405,7 @@ local dragHandle = new("Frame", {
     BackgroundTransparency = 1,
     ZIndex = 22,
 }, header)
+
 new("TextLabel", {
     BackgroundTransparency = 1,
     Size = UDim2.new(1, -10, 1, 0),
@@ -379,12 +417,6 @@ new("TextLabel", {
     TextColor3 = C.cream,
     ZIndex = 23,
 }, dragHandle)
-
-local connections = {}
-local function trackConn(c)
-    table.insert(connections, c)
-    return c
-end
 
 do
     local dragging = false
@@ -443,6 +475,7 @@ local content = new("Frame", {
 }, panel)
 corner(content, 0.08)
 
+-- ===== Sidebar + divider + pages =====
 local sideW = isMobile and 108 or 140
 local side = new("Frame", {
     Size = UDim2.new(0, sideW, 1, -8),
@@ -502,56 +535,11 @@ local function addTab(name, order)
     return tabPages[name]
 end
 
--- ===== SCRIPTS TAB (Auto Load) =====
+-- ===== SCRIPTS TAB =====
 local scriptsPage = addTab("Scripts", 1)
-
-local topBar = new("Frame", {
-    Size = UDim2.new(1, 0, 0, 28),
-    BackgroundTransparency = 1,
-    ZIndex = 23,
-}, scriptsPage)
-
-local searchBg = new("Frame", {
-    Size = UDim2.new(1, -34, 1, 0),
-    BackgroundColor3 = C.bg,
-    BackgroundTransparency = 0.2,
-    ZIndex = 23,
-}, topBar)
-corner(searchBg, 0.25)
-new("UIStroke", { Color = C.accent, Thickness = 1, Transparency = 0.5 }, searchBg)
-
-local searchBox = new("TextBox", {
-    BackgroundTransparency = 1,
-    Size = UDim2.new(1, -10, 1, 0),
-    Position = UDim2.new(0, 5, 0, 0),
-    PlaceholderText = "Search scripts...",
-    Text = "",
-    TextColor3 = C.cream,
-    PlaceholderColor3 = C.accent,
-    Font = Enum.Font.Gotham,
-    TextSize = isMobile and 12 or 14,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    ClearTextOnFocus = false,
-    ZIndex = 24,
-}, searchBg)
-
-local refreshBtn = new("TextButton", {
-    AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, 0, 0, 0),
-    Size = UDim2.new(0, 28, 1, 0),
-    BackgroundColor3 = C.header,
-    Text = "↻",
-    TextColor3 = C.gold,
-    Font = Enum.Font.GothamBold,
-    TextSize = 16,
-    ZIndex = 24,
-}, topBar)
-corner(refreshBtn, 0.25)
-new("UIStroke", { Color = C.accent, Thickness = 1, Transparency = 0.4 }, refreshBtn)
-
 local scrollFrame = new("ScrollingFrame", {
-    Position = UDim2.new(0, 0, 0, 34),
-    Size = UDim2.new(1, 0, 1, -34),
+    Position = UDim2.new(0, 0, 0, 0),
+    Size = UDim2.new(1, 0, 1, 0),
     BackgroundTransparency = 1,
     ScrollBarThickness = 4,
     ScrollBarImageColor3 = C.accent,
@@ -561,317 +549,306 @@ local scrollFrame = new("ScrollingFrame", {
 }, scriptsPage)
 new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scrollFrame)
 
-local cachedItems = {}
-local isLoadingList = false
+for i, scriptData in ipairs(CONFIG.Scripts) do
+    local btn = new("TextButton", {
+        Size = UDim2.new(1, -6, 0, 32),
+        LayoutOrder = i,
+        BackgroundColor3 = C.header,
+        Text = "📜 " .. scriptData.Name,
+        TextColor3 = C.cream,
+        Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 12 or 14,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 24,
+    }, scrollFrame)
+    new("UIPadding", { PaddingLeft = UDim.new(0, 8) }, btn)
+    corner(btn, 0.25)
+    new("UIStroke", { Color = C.accent, Thickness = 1, Transparency = 0.4 }, btn)
 
-local function clearScriptItems()
-    for _, ch in ipairs(scrollFrame:GetChildren()) do
-        if ch:IsA("TextButton") or ch:IsA("TextLabel") then
-            ch:Destroy()
-        end
-    end
-end
+    local busy = false
+    btn.Activated:Connect(function()
+        if busy or isDestroyed then return end
+        busy = true
+        btn.Text = "⏳ Loading..."
 
-local function fetchAndExecuteScript(name, isDir)
-    task.spawn(function()
-        local encodedName = HttpService:UrlEncode(name)
-        local candidates = {}
-        if isDir then
-            table.insert(candidates, string.format("https://raw.githubusercontent.com/%s/%s/%s/%s/init.lua", CONFIG.GitHubUser, CONFIG.GitHubRepo, CONFIG.GitHubBranch, encodedName))
-            table.insert(candidates, string.format("https://raw.githubusercontent.com/%s/%s/%s/%s/%s.lua", CONFIG.GitHubUser, CONFIG.GitHubRepo, CONFIG.GitHubBranch, encodedName, encodedName))
-            table.insert(candidates, string.format("https://raw.githubusercontent.com/%s/%s/%s/%s/main.lua", CONFIG.GitHubUser, CONFIG.GitHubRepo, CONFIG.GitHubBranch, encodedName))
-        else
-            table.insert(candidates, string.format("https://raw.githubusercontent.com/%s/%s/%s/%s", CONFIG.GitHubUser, CONFIG.GitHubRepo, CONFIG.GitHubBranch, encodedName))
-        end
-
-        for _, url in ipairs(candidates) do
-            local ok, code = httpGet(url)
+        task.spawn(function()
+            local ok, code = httpGet(scriptData.Url)
             if ok and code and not string.match(code, "^404:") and not string.match(code, "^<!DOCTYPE") then
                 local fn, compErr = loadstring(code)
                 if not fn then
                     toast("Compile error: " .. tostring(compErr), { duration = 4 })
-                    return
-                end
-                local runOk, runErr = pcall(fn)
-                if runOk then
-                    toast("Executed: " .. name, { duration = 3 })
                 else
-                    toast("Runtime error: " .. tostring(runErr), { duration = 4 })
-                end
-                return
-            end
-        end
-
-        toast("Script file not found: " .. name, { duration = 3 })
-    end)
-end
-
-local function renderScriptButtons(filterText)
-    clearScriptItems()
-    local q = string.lower(filterText or "")
-    local shown = 0
-
-    for idx, item in ipairs(cachedItems) do
-        if q == "" or string.find(string.lower(item.name), q, 1, true) then
-            shown += 1
-            local icon = item.isDir and "📁 " or "📜 "
-            local btn = new("TextButton", {
-                Size = UDim2.new(1, -6, 0, 32),
-                LayoutOrder = idx,
-                BackgroundColor3 = C.header,
-                Text = icon .. item.name,
-                TextColor3 = C.cream,
-                Font = Enum.Font.GothamBold,
-                TextSize = isMobile and 12 or 14,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                ZIndex = 24,
-            }, scrollFrame)
-            new("UIPadding", { PaddingLeft = UDim.new(0, 8) }, btn)
-            corner(btn, 0.25)
-            new("UIStroke", { Color = C.accent, Thickness = 1, Transparency = 0.4 }, btn)
-
-            local busy = false
-            btn.Activated:Connect(function()
-                if busy then return end
-                busy = true
-                local prevText = btn.Text
-                btn.Text = "⏳ Loading..."
-                fetchAndExecuteScript(item.name, item.isDir)
-                task.delay(0.8, function()
-                    busy = false
-                    if btn and btn.Parent then
-                        btn.Text = prevText
+                    local runOk, runErr = pcall(fn)
+                    if runOk then
+                        toast("Executed: " .. scriptData.Name, { duration = 3 })
+                    else
+                        toast("Error: " .. tostring(runErr), { duration = 4 })
                     end
-                end)
-            end)
-        end
-    end
-
-    if shown == 0 then
-        new("TextLabel", {
-            Size = UDim2.new(1, 0, 0, 40),
-            BackgroundTransparency = 1,
-            Text = #cachedItems == 0 and "No script folders or .lua files found." or "No matching scripts.",
-            TextColor3 = C.cream,
-            Font = Enum.Font.GothamBold,
-            TextSize = 13,
-            ZIndex = 24,
-        }, scrollFrame)
-    end
-end
-
-local function loadScriptsList()
-    if isLoadingList then return end
-    isLoadingList = true
-    clearScriptItems()
-    cachedItems = {}
-
-    local statusLbl = new("TextLabel", {
-        Size = UDim2.new(1, 0, 0, 40),
-        BackgroundTransparency = 1,
-        Text = "Loading scripts from GitHub...",
-        TextColor3 = C.gold,
-        Font = Enum.Font.GothamBold,
-        TextSize = 13,
-        ZIndex = 24,
-    }, scrollFrame)
-
-    local apiUrl = string.format(
-        "https://api.github.com/repos/%s/%s/contents?ref=%s",
-        CONFIG.GitHubUser,
-        CONFIG.GitHubRepo,
-        CONFIG.GitHubBranch
-    )
-    local ok, response = httpGet(apiUrl)
-    if statusLbl and statusLbl.Parent then
-        statusLbl:Destroy()
-    end
-
-    if not ok or not response then
-        isLoadingList = false
-        new("TextLabel", {
-            Size = UDim2.new(1, 0, 0, 50),
-            BackgroundTransparency = 1,
-            Text = "Failed to load scripts from GitHub.",
-            TextColor3 = C.red,
-            Font = Enum.Font.GothamBold,
-            TextSize = 14,
-            ZIndex = 24,
-        }, scrollFrame)
-        return
-    end
-
-    local dok, data = pcall(function()
-        return HttpService:JSONDecode(response)
-    end)
-    if not dok or type(data) ~= "table" or data.message then
-        isLoadingList = false
-        new("TextLabel", {
-            Size = UDim2.new(1, 0, 0, 50),
-            BackgroundTransparency = 1,
-            Text = tostring(type(data) == "table" and data.message or "Invalid GitHub response"),
-            TextColor3 = C.red,
-            Font = Enum.Font.GothamBold,
-            TextSize = 13,
-            TextWrapped = true,
-            ZIndex = 24,
-        }, scrollFrame)
-        return
-    end
-
-    for _, item in ipairs(data) do
-        if type(item) == "table" and type(item.name) == "string" then
-            local isDir = (item.type == "dir")
-            local isLua = (item.type == "file" and string.sub(item.name:lower(), -4) == ".lua")
-            if isDir or isLua then
-                table.insert(cachedItems, { name = item.name, isDir = isDir })
+                end
+            else
+                toast("Failed to download: " .. scriptData.Name, { duration = 3 })
             end
-        end
-    end
 
-    isLoadingList = false
-    renderScriptButtons(searchBox.Text)
+            task.wait(0.5)
+            busy = false
+            if btn and btn.Parent and not isDestroyed then
+                btn.Text = "📜 " .. scriptData.Name
+            end
+        end)
+    end)
 end
 
-searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-    renderScriptButtons(searchBox.Text)
+-- ===== SERVER TAB =====
+local serverPage = addTab("Server", 2)
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, serverPage)
+
+local function infoRow(title, order)
+    local r = new("Frame", {
+        Size = UDim2.new(1, 0, 0, 28),
+        BackgroundColor3 = C.bg,
+        BackgroundTransparency = 0.2,
+        LayoutOrder = order,
+        ZIndex = 23,
+    }, serverPage)
+    corner(r, 0.25)
+    new("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 10, 0, 0),
+        Size = UDim2.new(0, 70, 1, 0),
+        Text = title .. " :",
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 12 or 14,
+        TextColor3 = C.gold,
+        ZIndex = 24,
+    }, r)
+    return new("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 80, 0, 0),
+        Size = UDim2.new(1, -86, 1, 0),
+        Text = "...",
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.GothamBold,
+        TextSize = isMobile and 12 or 14,
+        TextColor3 = C.cream,
+        ZIndex = 24,
+    }, r)
+end
+
+local fpsVal = infoRow("FPS", 1)
+local pingVal = infoRow("Ping", 2)
+local playersVal = infoRow("Players", 3)
+
+task.spawn(function()
+    local frames, acc = 0, 0
+    local conn = RunService.RenderStepped:Connect(function(dt)
+        frames += 1
+        acc += dt
+    end)
+    local lastPing = 0
+    while not isDestroyed and panel and panel.Parent do
+        task.wait(0.5)
+        if isDestroyed or not panel or not panel.Parent then break end
+        if acc > 0 and fpsVal and fpsVal.Parent then
+            fpsVal.Text = tostring(math.floor(frames / acc + 0.5))
+        end
+        frames, acc = 0, 0
+
+        local ok, ping = pcall(function()
+            return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+        end)
+        if ok and type(ping) == "number" then
+            lastPing = ping
+        end
+        if pingVal and pingVal.Parent then
+            pingVal.Text = math.floor(lastPing + 0.5) .. " ms"
+        end
+        if playersVal and playersVal.Parent then
+            playersVal.Text = #Players:GetPlayers() .. " / " .. Players.MaxPlayers
+        end
+    end
+    if conn then
+        conn:Disconnect()
+    end
 end)
 
-refreshBtn.Activated:Connect(function()
-    task.spawn(loadScriptsList)
-end)
+selectTab("Scripts")
 
--- ===== INFO TAB =====
-local infoPage = addTab("Info", 2)
-new("TextLabel", {
-    Size = UDim2.new(1, -10, 1, -10),
-    Position = UDim2.new(0, 5, 0, 5),
-    BackgroundTransparency = 1,
-    TextWrapped = true,
-    TextYAlignment = Enum.TextYAlignment.Top,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    Text = "Panel ARTA
-User: " .. lp.Name .. "
-Repo: " .. CONFIG.GitHubUser .. "/" .. CONFIG.GitHubRepo .. "
-Branch: " .. CONFIG.GitHubBranch,
-    TextColor3 = C.cream,
-    Font = Enum.Font.GothamBold,
-    TextSize = 13,
-    ZIndex = 23,
-}, infoPage)
-
----------------------------------------------------------------- 3) MUSIC BAR
-local musicBar = new("Frame", {
-    AnchorPoint = Vector2.new(0, 1),
-    Position = UDim2.new(0, 8, 1, -8),
+-- ===== MUSIC PLAYER BAR =====
+local player = new("Frame", {
+    AnchorPoint = Vector2.new(0.5, 1),
+    Position = UDim2.new(0.5, 0, 1, -8),
     Size = UDim2.new(1, -16, 0, playerH),
-    BackgroundColor3 = C.header,
+    BackgroundColor3 = C.dark,
+    BackgroundTransparency = 0.15,
     ZIndex = 21,
 }, panel)
-corner(musicBar, 0.12)
-new("UIStroke", { Color = C.accent, Thickness = 1.5 }, musicBar)
+corner(player, 0.18)
+new("UIStroke", { Color = C.accent, Thickness = 1.5, Transparency = 0.3 }, player)
 
-local trackIndex = 1
-local musicSound = new("Sound", {
+local boxSize = playerH - 8
+local discSize = math.max(boxSize - 28, 24)
+local box = new("Frame", {
+    AnchorPoint = Vector2.new(0, 0.5),
+    Position = UDim2.new(0, 8, 0.5, 0),
+    Size = UDim2.new(0, boxSize, 0, boxSize),
+    BackgroundTransparency = 1,
+    ZIndex = 22,
+}, player)
+
+local bars = {}
+local BAR_N = 24
+for i = 1, BAR_N do
+    local holder = new("Frame", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        Rotation = (i - 1) * (360 / BAR_N),
+        ZIndex = 22,
+    }, box)
+    local bar = new("Frame", {
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 0, boxSize / 2 - discSize / 2 - 2),
+        Size = UDim2.new(0, 3, 0, 6),
+        BackgroundColor3 = C.gold,
+        BorderSizePixel = 0,
+        ZIndex = 23,
+    }, holder)
+    corner(bar, 1)
+    table.insert(bars, bar)
+end
+
+local disc = new("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.new(0.5, 0, 0.5, 0),
+    Size = UDim2.new(0, discSize, 0, discSize),
+    BackgroundColor3 = C.header,
+    ZIndex = 24,
+}, box)
+corner(disc, 1)
+new("UIStroke", { Color = C.gold, Thickness = 2 }, disc)
+
+local sound = new("Sound", {
     Looped = true,
 }, SoundService)
 
-local trackLabel = new("TextLabel", {
+local trackIdx = 1
+local trackTitle = new("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 12, 0, 8),
-    Size = UDim2.new(1, -24, 0, 24),
+    Position = UDim2.new(0, boxSize + 16, 0, 8),
+    Size = UDim2.new(1, -(boxSize + 24), 0, 22),
     Text = "♪ Ready",
-    TextColor3 = C.gold,
+    TextXAlignment = Enum.TextXAlignment.Left,
     Font = Enum.Font.GothamBold,
     TextSize = isMobile and 12 or 14,
-    TextXAlignment = Enum.TextXAlignment.Left,
+    TextColor3 = C.gold,
     ZIndex = 22,
-}, musicBar)
+}, player)
 
-local function applyTrack(idx, autoPlay)
+local function loadTrack(idx, autoPlay)
     if #CONFIG.Tracks == 0 then return end
-    trackIndex = ((idx - 1) % #CONFIG.Tracks) + 1
-    local t = CONFIG.Tracks[trackIndex]
-    musicSound.SoundId = "rbxassetid://" .. tostring(t.id)
-    musicSound.PlaybackSpeed = t.pitch or 1
-    musicSound.Volume = t.volume or 1
-    trackLabel.Text = string.format("♪ %s (%d/%d)", t.name, trackIndex, #CONFIG.Tracks)
+    trackIdx = ((idx - 1) % #CONFIG.Tracks) + 1
+    local t = CONFIG.Tracks[trackIdx]
+    sound.SoundId = "rbxassetid://" .. tostring(t.id)
+    sound.PlaybackSpeed = t.pitch or 1
+    sound.Volume = t.volume or 1
+    trackTitle.Text = string.format("♪ %s (%d/%d)", tostring(t.name), trackIdx, #CONFIG.Tracks)
     if autoPlay then
-        musicSound:Play()
+        sound:Play()
     end
 end
 
-local function ctrlBtn(txt, xScale, xOff, w, col)
+local function makeCtrl(txt, xOff, w, col)
     local b = new("TextButton", {
-        Position = UDim2.new(xScale, xOff, 1, -40),
-        Size = UDim2.new(0, w, 0, 30),
+        Position = UDim2.new(0, boxSize + 16 + xOff, 1, -38),
+        Size = UDim2.new(0, w, 0, 28),
         BackgroundColor3 = col,
         Text = txt,
         TextColor3 = C.dark,
         Font = Enum.Font.GothamBold,
-        TextSize = isMobile and 12 or 14,
-        ZIndex = 22,
-    }, musicBar)
+        TextSize = isMobile and 11 or 13,
+        ZIndex = 23,
+    }, player)
     corner(b, 0.25)
     return b
 end
 
-local prevBtn = ctrlBtn("⏮", 0, 12, 46, C.accent)
-local playBtn = ctrlBtn("▶ / ⏸", 0, 64, 76, C.gold)
-local nextBtn = ctrlBtn("⏭", 0, 146, 46, C.accent)
+local prevBtn = makeCtrl("⏮", 0, 38, C.accent)
+local toggleBtn = makeCtrl("▶ / ⏸", 44, 68, C.gold)
+local nextBtn = makeCtrl("⏭", 118, 38, C.accent)
 
 prevBtn.Activated:Connect(function()
-    applyTrack(trackIndex - 1, true)
+    loadTrack(trackIdx - 1, true)
 end)
 
 nextBtn.Activated:Connect(function()
-    applyTrack(trackIndex + 1, true)
+    loadTrack(trackIdx + 1, true)
 end)
 
-playBtn.Activated:Connect(function()
-    if not musicSound.SoundId or musicSound.SoundId == "" then
-        applyTrack(trackIndex, true)
+toggleBtn.Activated:Connect(function()
+    if not sound.SoundId or sound.SoundId == "" then
+        loadTrack(trackIdx, true)
         return
     end
-    if musicSound.IsPlaying then
-        musicSound:Pause()
-        toast("Music paused", { duration = 2 })
+    if sound.IsPlaying then
+        sound:Pause()
     else
-        musicSound:Play()
-        toast("Playing: " .. CONFIG.Tracks[trackIndex].name, { duration = 2 })
+        sound:Play()
     end
 end)
 
-applyTrack(1, false)
+loadTrack(1, false)
 
----------------------------------------------------------------- 4) OPEN / MINIMIZE / CLOSE
+-- Visualizer animation
+local visAccum = 0
+trackConn(RunService.RenderStepped:Connect(function(dt)
+    if isDestroyed or not panel or not panel.Parent then return end
+    visAccum += dt
+    if sound.IsPlaying then
+        disc.Rotation = (disc.Rotation + dt * 90) % 360
+        local baseAmp = math.clamp(sound.PlaybackLoudness / 180, 0.15, 1)
+        for i, bar in ipairs(bars) do
+            local wave = math.abs(math.sin(visAccum * 8 + i * 0.55))
+            local h = math.clamp(4 + wave * 14 * baseAmp, 4, 18)
+            bar.Size = UDim2.new(0, 3, 0, h)
+        end
+    else
+        for _, bar in ipairs(bars) do
+            bar.Size = UDim2.new(0, 3, 0, 5)
+        end
+    end
+end))
+
+---------------------------------------------------------------- 3) MINIMIZE / CLOSE
 local minimized = false
 local normalSize = UDim2.new(0, pw, 0, ph)
 local miniSize = UDim2.new(0, pw, 0, 38)
 
 minBtn.Activated:Connect(function()
+    if isDestroyed then return end
     minimized = not minimized
     if minimized then
         content.Visible = false
-        musicBar.Visible = false
+        player.Visible = false
         tween(panel, 0.25, { Size = miniSize })
     else
         tween(panel, 0.25, { Size = normalSize }).Completed:Wait()
-        if not minimized then
+        if not minimized and not isDestroyed then
             content.Visible = true
-            musicBar.Visible = true
+            player.Visible = true
         end
     end
 end)
 
 closeBtn.Activated:Connect(function()
+    if isDestroyed then return end
+    isDestroyed = true
     for _, c in ipairs(connections) do
         pcall(function() c:Disconnect() end)
     end
-    if musicSound then
+    if sound then
         pcall(function()
-            musicSound:Stop()
-            musicSound:Destroy()
+            sound:Stop()
+            sound:Destroy()
         end)
     end
     if root and root.Parent then
@@ -879,7 +856,5 @@ closeBtn.Activated:Connect(function()
     end
 end)
 
-selectTab("Scripts")
 tween(panel, 0.55, { Position = center(pw, ph) }, Enum.EasingStyle.Back)
 toast("Welcome, " .. lp.DisplayName .. "!", { avatar = true, duration = 4 })
-task.spawn(loadScriptsList)
